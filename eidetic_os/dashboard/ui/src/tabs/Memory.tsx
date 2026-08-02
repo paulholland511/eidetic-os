@@ -85,7 +85,7 @@ export default function Memory() {
                 <span className="mb-0.5 text-xs text-muted-foreground">facts</span>
               </div>
               <div className="mt-3">
-                <Meter value={count} max={limit ?? count || 1} color={meta.color} />
+                <Meter value={count} max={limit ?? (count || 1)} color={meta.color} />
               </div>
               <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
                 <span>{(size / 1024).toFixed(1)} KB context</span>
