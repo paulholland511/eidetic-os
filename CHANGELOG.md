@@ -20,9 +20,22 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   toolchain regression, not a project-config problem — see the dashboard UI
   README for details and the re-enable path.
 
+### Added
+- **CI now builds the dashboard UI.** A new `frontend-build` job in
+  [`.github/workflows/ci.yml`](.github/workflows/ci.yml) installs the UI with
+  pnpm and runs the production `pnpm build`, failing the pipeline if the Vite
+  bundle stops being emitted. This closes the exact gap that let the build
+  regression above land unnoticed — previously no CI job touched the frontend.
+
 ### Notes
-- Python package remains green: `pytest` passes and `ruff check` is clean across
-  all tracked sources.
+- Python package remains green: `pytest` passes (825 passed, 40 skipped) and
+  `ruff check` is clean across all tracked sources.
+- The dashboard's `pnpm run typecheck` (`tsc -b`) is a known-broken, non-blocking
+  step under the pinned TypeScript 6.0.x: `tsc` enters a non-terminating
+  type-instantiation recursion that reproduces even with the recharts/d3 views
+  excluded, so it is a toolchain regression rather than a project-type problem.
+  Pinning TypeScript back to a 5.x line (and adjusting `ignoreDeprecations` /
+  `erasableSyntaxOnly` in the `tsconfig`s accordingly) is the re-enable path.
 
 ## [5.0.0] — 2026-06-06
 

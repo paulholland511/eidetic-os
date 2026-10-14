@@ -62,3 +62,26 @@ pnpm run typecheck       # tsc -b (standalone type check — see note below)
 ```bash
 pnpm run dev        # Vite dev server with hot reload (uses demo data)
 ```
+
+## Type-checking (known issue)
+
+`pnpm run build` is **Vite-only** by design: Vite/rolldown strips and bundles the
+TypeScript, and a production bundle is emitted to `dist/` in well under a second.
+Type-checking is a **separate, non-blocking** script:
+
+```bash
+pnpm run typecheck  # tsc -b
+```
+
+Under the currently pinned **TypeScript 6.0.x**, `tsc -b` enters a
+non-terminating type-instantiation recursion (no output, steady memory, never
+exits). It reproduces even with the Recharts/D3 views excluded, so it is a
+toolchain regression rather than a project-config problem — the `tsconfig`
+`include`/`exclude` are correctly scoped to `src`. Until it is resolved upstream,
+`typecheck` is intentionally kept out of the `build` and `build:bundle` scripts
+so it can never block a release.
+
+**Re-enable path:** pin TypeScript back to a 5.x line in `package.json`, then
+adjust the TS-6-only options in `tsconfig.json` / `tsconfig.app.json` /
+`tsconfig.node.json` accordingly (`ignoreDeprecations: "6.0"` → `"5.0"`, and drop
+or guard `erasableSyntaxOnly`), and re-run `pnpm run typecheck`.

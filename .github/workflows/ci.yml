@@ -38,3 +38,40 @@ jobs:
 
       - name: Audit dependencies for known CVEs
         run: pip-audit -r requirements.txt
+
+  frontend-build:
+    name: Build dashboard UI
+    runs-on: ubuntu-latest
+
+    # Guards the regression fixed in the "fix hanging dashboard UI production
+    # build" change: nothing in CI used to build the frontend, so a broken
+    # `pnpm build` could land on main unnoticed. This job fails the pipeline if
+    # the Vite production build stops producing a bundle.
+    defaults:
+      run:
+        working-directory: eidetic_os/dashboard/ui
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: eidetic_os/dashboard/ui/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production bundle (Vite)
+        run: pnpm run build
+
+      - name: Verify a bundle was emitted
+        run: test -n "$(ls dist/assets/*.js 2>/dev/null)"
