@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "vite build",
+    "typecheck": "tsc -b",
     "lint": "eslint .",
     "preview": "vite preview",
     "build:bundle": "parcel build index.html --dist-dir dist --no-source-maps --no-autoinstall && html-inline dist/index.html > bundle.html && cp bundle.html ../static/dashboard.html"

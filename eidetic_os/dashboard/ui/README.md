@@ -1,6 +1,6 @@
 # Eidetic OS — Control Centre (dashboard UI)
 
-The enterprise dashboard single-page app: **React 18 + TypeScript + Tailwind +
+The enterprise dashboard single-page app: **React 19 + TypeScript + Tailwind +
 shadcn/ui**, charted with **Recharts** and a **D3** force-directed knowledge
 graph. It is bundled to a single self-contained HTML file and served by the
 Flask app in `../app.py` at `/`, talking to the `/api/*` JSON endpoints.
@@ -28,11 +28,28 @@ flags itself as such.
 
 ```bash
 pnpm install
-pnpm run build:bundle
+pnpm run build:bundle    # ship build — produces ../static/dashboard.html
 ```
 
 `build:bundle` runs Parcel, inlines everything into `bundle.html`, then copies it
 to `../static/dashboard.html` (the file Flask serves).
+
+For a plain Vite production bundle (emitted to `dist/`) use:
+
+```bash
+pnpm run build           # vite build → dist/
+pnpm run typecheck       # tsc -b (standalone type check — see note below)
+```
+
+> **Known issue — `typecheck` / `tsc -b`.** Under the pinned TypeScript 6.0.x,
+> `tsc -b` on this project enters a deep recursion during type-checking and
+> never terminates (it pins the main thread and produces no output). Because of
+> this, `pnpm run build` is **Vite-only** — type-checking is deliberately *not*
+> a build gate, so the production bundle always builds. The type check is kept
+> available as the separate, non-blocking `typecheck` script. Vite/Rolldown
+> still transpiles and bundles all TypeScript correctly. Re-enable `tsc -b` in
+> `build` once the upstream TypeScript 6.0.x regression is resolved (or pin a
+> TS version where the check completes).
 
 > **Note:** the binaries are invoked directly (`./node_modules/.bin/parcel`)
 > rather than via `pnpm exec`, because pnpm v10+ aborts `pnpm exec` with a

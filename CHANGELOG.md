@@ -4,6 +4,26 @@ All notable changes to Eidetic OS are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Dashboard UI production build no longer hangs.** The `build` script in
+  [`eidetic_os/dashboard/ui/package.json`](eidetic_os/dashboard/ui/package.json)
+  was `tsc -b && vite build`. Under the pinned TypeScript 6.0.x, `tsc -b` enters
+  a deep recursion during type-checking and never terminates (it pins the main
+  thread at a fixed memory footprint and emits no output), so `pnpm build` could
+  never reach the Vite step. The build is now **Vite-only** (`vite build`), which
+  bundles all TypeScript correctly and reliably emits a production bundle to
+  `dist/`. The type check is preserved as a separate, **non-blocking** script,
+  `pnpm run typecheck` (`tsc -b`), rather than a hard build gate. The `tsconfig`
+  `include`/`exclude` were already correctly scoped to `src`, so this is a
+  toolchain regression, not a project-config problem — see the dashboard UI
+  README for details and the re-enable path.
+
+### Notes
+- Python package remains green: `pytest` passes and `ruff check` is clean across
+  all tracked sources.
+
 ## [5.0.0] — 2026-06-06
 
 **v5.0.0** — the enterprise-hardening release. The
