@@ -11,7 +11,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useApi, type Settings as SettingsT } from "@/lib/api";
-import { Panel, PanelHeader, Pill, Spinner, Dot, fmt } from "@/components/kit";
+import { Panel, PanelHeader, Pill, Spinner, Dot } from "@/components/kit";
+import { fmt } from "@/lib/utils";
 
 type BackendProbe = {
   backends: { name: string; label: string; base_url: string; reachable: boolean; models: string[]; error: string | null }[];

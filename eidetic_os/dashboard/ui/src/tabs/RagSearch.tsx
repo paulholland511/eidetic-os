@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Search, FileText, Network, CornerDownLeft, Loader2 } from "lucide-react";
 import { useApi, postSearch, type GraphData, type SearchResp } from "@/lib/api";
-import { Panel, PanelHeader, Pill, Empty, fmt } from "@/components/kit";
+import { Panel, PanelHeader, Pill, Empty } from "@/components/kit";
+import { fmt } from "@/lib/utils";
 import GraphView from "@/components/GraphView";
 
 const MODES = [

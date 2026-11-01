@@ -69,7 +69,6 @@ export default function GraphView({ data }: { data: GraphData }) {
     return () => {
       sim.stop();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, size.w, size.h]);
 
   const radius = (d: SimNode) => 4 + Math.sqrt(d.degree) * 1.8;

@@ -19,7 +19,8 @@ import {
   CartesianGrid,
 } from "recharts";
 import { useApi, type Memory as MemoryT, type Fact } from "@/lib/api";
-import { Panel, PanelHeader, Dot, Pill, Spinner, Empty, Meter, fmt } from "@/components/kit";
+import { Panel, PanelHeader, Dot, Pill, Spinner, Empty, Meter, type ChartTooltipProps } from "@/components/kit";
+import { fmt } from "@/lib/utils";
 
 const TIER_META: Record<string, { color: string; label: string }> = {
   core: { color: "#34d399", label: "Core" },
@@ -336,7 +337,7 @@ function FactList({ facts, accent }: { facts: Fact[]; accent: string }) {
   );
 }
 
-function RelTip({ active, payload, label }: any) {
+function RelTip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-xl">

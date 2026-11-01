@@ -294,5 +294,9 @@ export function Spinner() {
   );
 }
 
-export const fmt = (n: number | undefined) =>
-  (n ?? 0).toLocaleString("en-US");
+/** Props Recharts injects into a custom `<Tooltip content={<X />} />` element. */
+export type ChartTooltipProps = {
+  active?: boolean;
+  label?: string | number;
+  payload?: { value: number; payload: { name?: string } }[];
+};

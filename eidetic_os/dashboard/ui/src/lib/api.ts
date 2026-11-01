@@ -6,7 +6,7 @@
 // data and the UI flags itself as running on demo data — so the artifact is
 // always presentable, and always honest about which it is showing.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type FetchState<T> = {
   data: T | null;
@@ -64,12 +64,12 @@ export function useApi<T>(path: string): FetchState<T> {
     error: null,
     demo: false,
   });
-  const tick = useRef(0);
-  const [, force] = useState(0);
+  // Bumping `reloadCount` re-runs the fetch effect. It is real state (not a
+  // ref) so React knows the effect's dependency changed.
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    setState((s) => ({ ...s, loading: true }));
     getJSON<T>(path)
       .then(({ data, demo }) => {
         if (!alive) return;
@@ -82,16 +82,16 @@ export function useApi<T>(path: string): FetchState<T> {
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, tick.current]);
+  }, [path, reloadCount]);
 
-  return {
-    ...state,
-    reload: () => {
-      tick.current += 1;
-      force((n) => n + 1);
-    },
-  };
+  const reload = useCallback(() => {
+    // Flag loading from the event handler rather than inside the effect, so a
+    // reload shows the spinner without a cascading render.
+    setState((s) => ({ ...s, loading: true }));
+    setReloadCount((n) => n + 1);
+  }, []);
+
+  return { ...state, reload };
 }
 
 export function postSearch(q: string, mode: string) {

@@ -43,10 +43,9 @@ jobs:
     name: Build dashboard UI
     runs-on: ubuntu-latest
 
-    # Guards the regression fixed in the "fix hanging dashboard UI production
-    # build" change: nothing in CI used to build the frontend, so a broken
-    # `pnpm build` could land on main unnoticed. This job fails the pipeline if
-    # the Vite production build stops producing a bundle.
+    # Nothing in CI used to touch the frontend, so a broken `pnpm build` could
+    # land on main unnoticed. This job fails the pipeline on lint errors, type
+    # errors, or if the production build stops emitting a bundle.
     defaults:
       run:
         working-directory: eidetic_os/dashboard/ui
@@ -70,7 +69,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build production bundle (Vite)
+      - name: Lint (ESLint)
+        run: pnpm run lint
+
+      - name: Type-check and build production bundle (tsc -b && vite build)
         run: pnpm run build
 
       - name: Verify a bundle was emitted
