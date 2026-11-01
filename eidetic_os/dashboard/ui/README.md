@@ -37,19 +37,11 @@ to `../static/dashboard.html` (the file Flask serves).
 For a plain Vite production bundle (emitted to `dist/`) use:
 
 ```bash
-pnpm run build           # vite build → dist/
-pnpm run typecheck       # tsc -b (standalone type check — see note below)
+pnpm run build           # tsc -b && vite build → dist/  (type-checked)
+pnpm run build:fast      # vite build only — skips the type check
+pnpm run typecheck       # tsc -b on its own (~2 s)
+pnpm run lint            # eslint .
 ```
-
-> **Known issue — `typecheck` / `tsc -b`.** Under the pinned TypeScript 6.0.x,
-> `tsc -b` on this project enters a deep recursion during type-checking and
-> never terminates (it pins the main thread and produces no output). Because of
-> this, `pnpm run build` is **Vite-only** — type-checking is deliberately *not*
-> a build gate, so the production bundle always builds. The type check is kept
-> available as the separate, non-blocking `typecheck` script. Vite/Rolldown
-> still transpiles and bundles all TypeScript correctly. Re-enable `tsc -b` in
-> `build` once the upstream TypeScript 6.0.x regression is resolved (or pin a
-> TS version where the check completes).
 
 > **Note:** the binaries are invoked directly (`./node_modules/.bin/parcel`)
 > rather than via `pnpm exec`, because pnpm v10+ aborts `pnpm exec` with a
@@ -63,25 +55,29 @@ pnpm run typecheck       # tsc -b (standalone type check — see note below)
 pnpm run dev        # Vite dev server with hot reload (uses demo data)
 ```
 
-## Type-checking (known issue)
+## Troubleshooting: `tsc` / builds "hang" in an iCloud-synced checkout
 
-`pnpm run build` is **Vite-only** by design: Vite/rolldown strips and bundles the
-TypeScript, and a production bundle is emitted to `dist/` in well under a second.
-Type-checking is a **separate, non-blocking** script:
+If this repo lives under `~/Documents` or `~/Desktop` with **iCloud Drive
+"Optimise Mac Storage"** enabled, macOS evicts rarely-read files — including the
+~4,800 `.d.ts` files in `node_modules` — to cloud-only placeholders. `tsc` reads
+every one of them, and each read blocks while iCloud downloads it, so the type
+check *appears* to hang at ~0% CPU with no output. (It is not a TypeScript bug:
+on a local disk `tsc -b` completes in about two seconds with zero errors on the
+pinned TypeScript 6.0.x.) Check with:
 
 ```bash
-pnpm run typecheck  # tsc -b
+ls -lO node_modules/.pnpm/typescript@*/node_modules/typescript/lib/lib.dom.d.ts
+# "dataless" in the flags column = evicted to iCloud
 ```
 
-Under the currently pinned **TypeScript 6.0.x**, `tsc -b` enters a
-non-terminating type-instantiation recursion (no output, steady memory, never
-exits). It reproduces even with the Recharts/D3 views excluded, so it is a
-toolchain regression rather than a project-config problem — the `tsconfig`
-`include`/`exclude` are correctly scoped to `src`. Until it is resolved upstream,
-`typecheck` is intentionally kept out of the `build` and `build:bundle` scripts
-so it can never block a release.
+Fixes, best first:
 
-**Re-enable path:** pin TypeScript back to a 5.x line in `package.json`, then
-adjust the TS-6-only options in `tsconfig.json` / `tsconfig.app.json` /
-`tsconfig.node.json` accordingly (`ignoreDeprecations: "6.0"` → `"5.0"`, and drop
-or guard `erasableSyntaxOnly`), and re-run `pnpm run typecheck`.
+1. Keep the checkout outside iCloud-synced folders (e.g. `~/code/eidetic-os`).
+2. Exclude `node_modules` from sync: iCloud skips anything named `*.nosync`, so
+   `mv node_modules node_modules.nosync && ln -s node_modules.nosync node_modules`.
+3. Force a download of the evicted files before building:
+   `find node_modules/ -type f -flags +dataless -exec cat {} + > /dev/null`.
+
+The same eviction affects the Python `.venv` and even `.git/objects`; an
+iCloud-synced `.git` can also lose its `index` file or sprout `index 2` conflict
+copies. Option 1 avoids all of it.

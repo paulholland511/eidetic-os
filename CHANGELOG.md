@@ -7,35 +7,36 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Fixed
-- **Dashboard UI production build no longer hangs.** The `build` script in
-  [`eidetic_os/dashboard/ui/package.json`](eidetic_os/dashboard/ui/package.json)
-  was `tsc -b && vite build`. Under the pinned TypeScript 6.0.x, `tsc -b` enters
-  a deep recursion during type-checking and never terminates (it pins the main
-  thread at a fixed memory footprint and emits no output), so `pnpm build` could
-  never reach the Vite step. The build is now **Vite-only** (`vite build`), which
-  bundles all TypeScript correctly and reliably emits a production bundle to
-  `dist/`. The type check is preserved as a separate, **non-blocking** script,
-  `pnpm run typecheck` (`tsc -b`), rather than a hard build gate. The `tsconfig`
-  `include`/`exclude` were already correctly scoped to `src`, so this is a
-  toolchain regression, not a project-config problem — see the dashboard UI
-  README for details and the re-enable path.
+- **Dashboard UI build: real root cause of the `tsc -b` "hang" found, and the
+  type check is a build gate again.** An earlier change on this branch blamed a
+  TypeScript 6.0.x recursion bug and dropped `tsc -b` from `pnpm build`. That
+  diagnosis was wrong: the checkout lives in an iCloud Drive–synced folder with
+  "Optimise Mac Storage" on, and macOS had evicted all ~4,800 `.d.ts` files in
+  `node_modules` (and much of `.git/objects`) to cloud-only placeholders. `tsc`
+  blocks on every placeholder while iCloud downloads it, which looks like a hang
+  at ~0% CPU. On a local disk, with the same lockfile and TypeScript 6.0.3,
+  `tsc -b` finishes in ~2 s with **zero errors**.
+  - `build` is `tsc -b && vite build` again, so type errors fail the build;
+    `build:fast` keeps the Vite-only path.
+  - The dashboard UI README replaces the "TypeScript 6 regression" note with a
+    troubleshooting section on how to detect and fix iCloud eviction.
+- **`useApi` reload no longer depends on a ref.** The fetch effect read
+  `tick.current` in its dependency list. That only worked because a second
+  state update happened to force a re-render, and React's `refs` rule rightly
+  flags it. Reloads now bump a real `reloadCount` state, and the loading flag is
+  set from the `reload()` handler instead of synchronously inside the effect, so
+  there is no cascading render.
+- **ESLint is clean** (13 errors → 0). The chart tooltips get a typed
+  `ChartTooltipProps` instead of `any`, `fmt` moves from `components/kit.tsx` to
+  `lib/utils.ts` so fast refresh works for the kit, and a stale
+  `eslint-disable` is removed. The generated shadcn/ui primitives are exempted
+  from three upstream-pattern rules so they can still be regenerated verbatim.
 
 ### Added
-- **CI now builds the dashboard UI.** A new `frontend-build` job in
-  [`.github/workflows/ci.yml`](.github/workflows/ci.yml) installs the UI with
-  pnpm and runs the production `pnpm build`, failing the pipeline if the Vite
-  bundle stops being emitted. This closes the exact gap that let the build
-  regression above land unnoticed — previously no CI job touched the frontend.
-
-### Notes
-- Python package remains green: `pytest` passes (825 passed, 40 skipped) and
-  `ruff check` is clean across all tracked sources.
-- The dashboard's `pnpm run typecheck` (`tsc -b`) is a known-broken, non-blocking
-  step under the pinned TypeScript 6.0.x: `tsc` enters a non-terminating
-  type-instantiation recursion that reproduces even with the recharts/d3 views
-  excluded, so it is a toolchain regression rather than a project-type problem.
-  Pinning TypeScript back to a 5.x line (and adjusting `ignoreDeprecations` /
-  `erasableSyntaxOnly` in the `tsconfig`s accordingly) is the re-enable path.
+- **CI builds, type-checks and lints the dashboard UI.** The `frontend-build`
+  job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs
+  `pnpm run lint` and the type-checked `pnpm run build`, and fails if no bundle
+  is emitted. Before this, no CI job touched the frontend.
 
 ## [5.0.0] — 2026-06-06
 
