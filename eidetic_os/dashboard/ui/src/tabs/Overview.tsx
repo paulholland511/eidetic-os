@@ -25,7 +25,8 @@ import {
 } from "recharts";
 import { useApi, type Overview as OverviewT } from "@/lib/api";
 import type { TabKey } from "@/App";
-import { Panel, PanelHeader, StatCard, Dot, Pill, Spinner, Empty, fmt } from "@/components/kit";
+import { Panel, PanelHeader, StatCard, Dot, Pill, Spinner, Empty, type ChartTooltipProps } from "@/components/kit";
+import { fmt } from "@/lib/utils";
 
 const TIER_COLORS: Record<string, string> = {
   core: "#34d399",
@@ -320,7 +321,7 @@ export default function Overview({ onNavigate }: { onNavigate: (t: TabKey) => vo
   );
 }
 
-function ChartTip({ active, payload, label }: any) {
+function ChartTip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-xl">

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:fast": "vite build",
+    "typecheck": "tsc -b",
     "lint": "eslint .",
     "preview": "vite preview",
     "build:bundle": "parcel build index.html --dist-dir dist --no-source-maps --no-autoinstall && html-inline dist/index.html > bundle.html && cp bundle.html ../static/dashboard.html"
@@ -62,6 +64,7 @@
     "@eslint/js": "^10.0.1",
     "@parcel/config-default": "^2.16.4",
     "@types/d3": "^7.4.3",
+    "@types/d3-force": "^3.0.10",
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -74,7 +77,7 @@
     "html-inline": "^1.2.0",
     "parcel": "^2.16.4",
     "parcel-resolver-tspaths": "^0.0.9",
-    "postcss": "^8.5.15",
+    "postcss": "^8.5.18",
     "tailwindcss": "3.4.1",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "~6.0.2",

@@ -63,6 +63,24 @@ pip-audit -r requirements.txt  # dependency CVE audit
 `pytest` config lives in `pyproject.toml`; `tests/conftest.py` redirects the
 vault to a throwaway temp directory before any script is imported.
 
+If you touched the dashboard UI (`eidetic_os/dashboard/ui`), CI also runs:
+
+```bash
+cd eidetic_os/dashboard/ui
+pnpm install --frozen-lockfile
+pnpm run lint                  # eslint
+pnpm run build                 # tsc -b && vite build
+pnpm run build:bundle          # regenerate ../static/dashboard.html (what Flask serves)
+```
+
+> **macOS + iCloud Drive:** don't develop from an iCloud-synced folder
+> (`~/Documents`, `~/Desktop`) when "Optimise Mac Storage" is on. iCloud evicts
+> files in `node_modules`, `.venv` and `.git/objects` to placeholders, so `tsc`,
+> `pytest` and even `git status` appear to hang at 0% CPU while each file is
+> re-downloaded. It can also corrupt `.git` (missing `index`, `index 2`
+> conflict copies). Clone to something like `~/code/eidetic-os` instead. See the
+> [dashboard UI README](eidetic_os/dashboard/ui/README.md#troubleshooting-tsc--builds-hang-in-an-icloud-synced-checkout).
+
 ## Coding standards (Python)
 
 - Python 3.11+ (3.13 preferred)

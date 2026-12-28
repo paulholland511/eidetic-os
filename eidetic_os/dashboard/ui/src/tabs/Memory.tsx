@@ -19,7 +19,8 @@ import {
   CartesianGrid,
 } from "recharts";
 import { useApi, type Memory as MemoryT, type Fact } from "@/lib/api";
-import { Panel, PanelHeader, Dot, Pill, Spinner, Empty, Meter, fmt } from "@/components/kit";
+import { Panel, PanelHeader, Dot, Pill, Spinner, Empty, Meter, type ChartTooltipProps } from "@/components/kit";
+import { fmt } from "@/lib/utils";
 
 const TIER_META: Record<string, { color: string; label: string }> = {
   core: { color: "#34d399", label: "Core" },
@@ -85,7 +86,7 @@ export default function Memory() {
                 <span className="mb-0.5 text-xs text-muted-foreground">facts</span>
               </div>
               <div className="mt-3">
-                <Meter value={count} max={limit ?? count || 1} color={meta.color} />
+                <Meter value={count} max={limit ?? (count || 1)} color={meta.color} />
               </div>
               <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
                 <span>{(size / 1024).toFixed(1)} KB context</span>
@@ -336,7 +337,7 @@ function FactList({ facts, accent }: { facts: Fact[]; accent: string }) {
   );
 }
 
-function RelTip({ active, payload, label }: any) {
+function RelTip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-xl">

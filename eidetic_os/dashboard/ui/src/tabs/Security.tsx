@@ -10,7 +10,8 @@ import {
   ScanLine,
 } from "lucide-react";
 import { useApi, type Security as SecurityT } from "@/lib/api";
-import { Panel, PanelHeader, Pill, Spinner, Empty, Dot, fmt } from "@/components/kit";
+import { Panel, PanelHeader, Pill, Spinner, Empty, Dot } from "@/components/kit";
+import { fmt } from "@/lib/utils";
 
 const GATE_ICON: Record<string, typeof CircleCheck> = {
   syntax: ScanLine,

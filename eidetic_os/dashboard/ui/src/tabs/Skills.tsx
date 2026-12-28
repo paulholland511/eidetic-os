@@ -15,7 +15,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useApi, type SkillsResp } from "@/lib/api";
-import { Panel, PanelHeader, Pill, Spinner, Empty, Dot, fmt } from "@/components/kit";
+import { Panel, PanelHeader, Pill, Spinner, Empty, Dot } from "@/components/kit";
+import { fmt } from "@/lib/utils";
 
 type Cat = { key: string; label: string; icon: typeof Boxes; match: (s: string) => boolean };
 

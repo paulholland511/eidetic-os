@@ -19,4 +19,16 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // shadcn/ui primitives are generated (`npx shadcn add ...`) and kept
+    // verbatim so they can be regenerated. They co-export variant helpers and
+    // use upstream patterns that trip these rules; app code is still linted in
+    // full.
+    files: ['src/components/ui/**/*.{ts,tsx}', 'src/hooks/use-toast.ts'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
 ])

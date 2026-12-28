@@ -4,6 +4,40 @@ All notable changes to Eidetic OS are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Dashboard UI build: real root cause of the `tsc -b` "hang" found, and the
+  type check is a build gate again.** An earlier change on this branch blamed a
+  TypeScript 6.0.x recursion bug and dropped `tsc -b` from `pnpm build`. That
+  diagnosis was wrong: the checkout lives in an iCloud Drive–synced folder with
+  "Optimise Mac Storage" on, and macOS had evicted all ~4,800 `.d.ts` files in
+  `node_modules` (and much of `.git/objects`) to cloud-only placeholders. `tsc`
+  blocks on every placeholder while iCloud downloads it, which looks like a hang
+  at ~0% CPU. On a local disk, with the same lockfile and TypeScript 6.0.3,
+  `tsc -b` finishes in ~2 s with **zero errors**.
+  - `build` is `tsc -b && vite build` again, so type errors fail the build;
+    `build:fast` keeps the Vite-only path.
+  - The dashboard UI README replaces the "TypeScript 6 regression" note with a
+    troubleshooting section on how to detect and fix iCloud eviction.
+- **`useApi` reload no longer depends on a ref.** The fetch effect read
+  `tick.current` in its dependency list. That only worked because a second
+  state update happened to force a re-render, and React's `refs` rule rightly
+  flags it. Reloads now bump a real `reloadCount` state, and the loading flag is
+  set from the `reload()` handler instead of synchronously inside the effect, so
+  there is no cascading render.
+- **ESLint is clean** (13 errors → 0). The chart tooltips get a typed
+  `ChartTooltipProps` instead of `any`, `fmt` moves from `components/kit.tsx` to
+  `lib/utils.ts` so fast refresh works for the kit, and a stale
+  `eslint-disable` is removed. The generated shadcn/ui primitives are exempted
+  from three upstream-pattern rules so they can still be regenerated verbatim.
+
+### Added
+- **CI builds, type-checks and lints the dashboard UI.** The `frontend-build`
+  job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs
+  `pnpm run lint` and the type-checked `pnpm run build`, and fails if no bundle
+  is emitted. Before this, no CI job touched the frontend.
+
 ## [5.0.0] — 2026-06-06
 
 **v5.0.0** — the enterprise-hardening release. The
